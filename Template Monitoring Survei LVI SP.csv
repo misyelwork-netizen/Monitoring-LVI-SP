@@ -1,0 +1,47 @@
+﻿kode,desa,kecamatan,das,segmen,jenis,tahap,target_lvi,terkumpul_lvi,target_sp,terkumpul_sp,enumerator,tgl_mulai,tgl_update,catatan
+S01,Rowoboni,Banyubiru,Tuntang,Hulu,Terpilih,Belum mulai,20,0,20,0,,,,
+S02,Tegalrejo,Argomulyo,Tuntang,Hulu,Terpilih,Belum mulai,20,0,20,0,,,,
+S03,Gondoriyo,Jambu,Tuntang,Hulu,Terpilih,Belum mulai,20,0,20,0,,,,
+S04,Barukan,Tengaran,Tuntang,Hulu,Terpilih,Belum mulai,20,0,20,0,,,,
+S05,Sumurgede,Godong,Tuntang,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S06,Karangmlati,Demak,Tuntang,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S07,Megonten,Kebonagung,Tuntang,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S08,Wonosari,Bonang,Tuntang,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S09,Kalijambe,Bringin,Tuntang,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S10,Wonoagung,Karangtengah,Tuntang,Hilir,Terpilih,Belum mulai,20,0,20,0,,,,
+S11,Wedung,Wedung,Tuntang,Hilir,Terpilih,Belum mulai,20,0,20,0,,,,
+S12,Miroto,Semarang Tengah,Babon,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S13,Muktiharjo Kidul,Pedurungan,Babon,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S14,Jetaksari,Sayung,Babon,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S15,Kauman,Semarang Tengah,Babon,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S16,Mlatibaru,Semarang Timur,Babon,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S17,Sendangguwo,Tembalang,Babon,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S18,Karang Kidul,Semarang Tengah,Babon,Tengah,Terpilih,Belum mulai,20,0,20,0,,,,
+S19,Terboyo Wetan,Genuk,Babon,Hilir,Terpilih,Belum mulai,20,0,20,0,,,,
+S20,Purwosari,Sayung,Babon,Hilir,Terpilih,Belum mulai,20,0,20,0,,,,
+S21,Sayung,Sayung,Babon,Hilir,Terpilih,Belum mulai,20,0,20,0,,,,
+S22,Sidogemah,Sayung,Babon,Hilir,Terpilih,Belum mulai,20,0,20,0,,,,
+S23,Tanjung Mas,Semarang Utara,Babon,Hilir,Terpilih,Belum mulai,20,0,20,0,,,,
+C01,Candirejo,Tuntang,Tuntang,Hulu,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Rowoboni
+C02,Kandangan,Bawen,Tuntang,Hulu,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Tegalrejo
+C03,Glawan,Pabelan,Tuntang,Hulu,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Gondoriyo
+C04,Kuwarasan,Jambu,Tuntang,Hulu,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Barukan
+C05,Botosengon,Dempet,Tuntang,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Sumurgede
+C06,Lembu,Bancak,Tuntang,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Karangmlati
+C07,Doreng,Wonosalam,Tuntang,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Megonten
+C08,Betokan,Demak,Tuntang,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Wonosari
+C09,Kalikurmo,Bringin,Tuntang,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Kalijambe
+C10,Banjarsari,Sayung,Tuntang,Hilir,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Wonoagung
+C11,Gebangarum,Bonang,Tuntang,Hilir,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Wedung
+C12,Gabahan,Semarang Tengah,Babon,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Miroto
+C13,Genuksari,Genuk,Babon,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Muktiharjo Kidul
+C14,Peterongan,Semarang Selatan,Babon,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Jetaksari
+C15,Sambiroto,Tembalang,Babon,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Kauman
+C16,Banjardowo,Genuk,Babon,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Mlatibaru
+C17,Tandang,Tembalang,Babon,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Sendangguwo
+C18,Rejomulyo,Semarang Timur,Babon,Tengah,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Karang Kidul
+C19,Terboyo Kulon,Genuk,Babon,Hilir,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Terboyo Wetan
+C20,Trimulyo,Genuk,Babon,Hilir,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Purwosari
+C21,Loireng,Sayung,Babon,Hilir,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Sayung
+C22,Bedono,Sayung,Babon,Hilir,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Sidogemah
+C23,Gemulak,Sayung,Babon,Hilir,Cadangan,Belum mulai,0,0,0,0,,,,Cadangan untuk Tanjung Mas
