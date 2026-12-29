@@ -146,24 +146,39 @@
     const $ = id => document.getElementById(id);
     const polas = ["Persistent","Emerging","Fluctuating","Future","Episodic"];
     const state = { das:"", pola:"", search:"" };
-    const map = L.map("map").setView([-7.05,110.55], 9);
+    const leafletAvailable = typeof L !== "undefined";
+    let map;
+    let markers;
     let base;
+    if (leafletAvailable) {
+      map = L.map("map").setView([-7.05,110.55], 9);
+      markers = L.layerGroup().addTo(map);
+    } else {
+      $("map").innerHTML = '<div style="height:100%;display:grid;place-items:center;text-align:center;color:#667681;padding:40px"><div><b>Peta membutuhkan koneksi internet</b><br><span class="muted">Gunakan pencarian atau daftar desa di panel kiri.</span></div></div>';
+      map = {
+        setView(){},
+        removeLayer(){},
+        addLayer(){}
+      };
+      markers = { clearLayers(){}, addLayer(){}, onAdd(){}, addTo(){return this;} };
+    }
     const baseMaps = {
       satellite: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       streets: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}",
       topo: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
     };
     function setBase(name) {
+      if (!leafletAvailable) return;
       if (base) map.removeLayer(base);
       base = L.tileLayer(baseMaps[name], { maxZoom:19, attribution:name==="streets"?"© OpenStreetMap":"Tiles © Esri"}).addTo(map);
     }
     setBase("satellite");
-    const markers = L.layerGroup().addTo(map);
 
     function visible(s) {
       return (!state.das || s.das===state.das) && (!state.pola || s.pola===state.pola);
     }
     function refreshMarkers() {
+      if (!leafletAvailable) return;
       markers.clearLayers();
       samples.filter(visible).forEach(s => {
         const color = s.das==="Tuntang" ? "#d62e2e" : "#176f73";
