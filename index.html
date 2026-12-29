@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoring Survei LVI-SP | DAS Tuntang & Babon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root { --navy:#123b4a; --teal:#176f73; --gold:#f2c230; --green:#5f9c43; --blue:#3d82c4; --red:#d62e2e; --line:#e5e9ec; --muted:#667681; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; margin:0; }
+    body { overflow:hidden; font:14px/1.45 Inter,system-ui,sans-serif; color:#1d2b32; background:#fff; }
+    #app { display:flex; height:100%; }
+    #sidebar { width:390px; flex:none; display:flex; flex-direction:column; background:#fff; border-right:1px solid var(--line); z-index:1001; }
+    #map { flex:1; height:100%; background:#dce6e8; }
+    header { padding:15px 18px 12px; color:#fff; background:linear-gradient(135deg,var(--navy),var(--teal)); }
+    header h1 { margin:0; font-size:18px; line-height:1.25; }
+    header p { margin:5px 0 0; font-size:12px; opacity:.88; }
+    .tabs { display:flex; border-bottom:1px solid var(--line); }
+    .tabs button { flex:1; border:0; border-bottom:3px solid transparent; background:#fff; padding:11px 6px; color:var(--muted); font-weight:700; cursor:pointer; }
+    .tabs button.active { color:var(--navy); border-bottom-color:var(--teal); }
+    .pane { display:none; overflow:auto; padding:14px 18px 28px; }
+    .pane.active { display:block; }
+    h2 { margin:16px 0 7px; color:var(--navy); font-size:13px; }
+    h2:first-child { margin-top:2px; }
+    .search { position:relative; }
+    input, select { width:100%; border:1px solid #ccd5da; border-radius:7px; background:#fff; padding:8px 10px; color:#1d2b32; font:14px Inter,sans-serif; }
+    .suggestions { position:absolute; z-index:20; top:42px; width:100%; max-height:220px; overflow:auto; background:#fff; border:1px solid #ccd5da; border-radius:7px; box-shadow:0 8px 24px rgba(0,0,0,.12); }
+    .suggestions:empty { display:none; }
+    .suggestion { padding:8px 10px; cursor:pointer; }
+    .suggestion:hover { background:#edf4f4; }
+    .filters { display:flex; flex-wrap:wrap; gap:5px; }
+    .filter { border:1px solid #ccd5da; border-radius:999px; background:#fff; padding:5px 9px; color:#44545c; cursor:pointer; font-size:12px; }
+    .filter.active { border-color:var(--teal); background:var(--teal); color:#fff; }
+    .card { border:1px solid var(--line); border-radius:9px; background:#f7f9fa; padding:10px 12px; }
+    .muted { color:var(--muted); font-size:12px; }
+    .details { width:100%; border-collapse:collapse; }
+    .details td { border-bottom:1px solid var(--line); padding:5px 0; vertical-align:top; }
+    .details td:first-child { width:38%; color:var(--muted); padding-right:8px; }
+    .badge { display:inline-block; border-radius:999px; padding:2px 8px; color:#fff; background:var(--navy); font-size:11px; font-weight:700; }
+    .list { max-height:38vh; overflow:auto; }
+    .item { display:flex; gap:8px; align-items:flex-start; border-bottom:1px solid var(--line); padding:8px 3px; cursor:pointer; }
+    .item:hover { background:#f4f7f8; }
+    .dot { width:10px; height:10px; margin-top:5px; border-radius:50%; flex:none; background:var(--red); }
+    .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .kpi { border-radius:9px; background:#f3f6f7; padding:10px; }
+    .kpi b { display:block; color:var(--navy); font-size:21px; }
+    .kpi span { color:var(--muted); font-size:12px; }
+    .progress { height:8px; overflow:hidden; border-radius:99px; background:#e4e9ec; }
+    .progress i { display:block; height:100%; background:var(--teal); }
+    .row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+    .row > * { flex:1; }
+    .monitor-item { border-bottom:1px solid var(--line); padding:9px 3px; cursor:pointer; }
+    .monitor-item:hover { background:#f5f7f8; }
+    .monitor-top { display:flex; align-items:center; gap:8px; }
+    .monitor-progress { display:grid; grid-template-columns:28px 1fr 58px; align-items:center; gap:6px; margin-top:5px; font-size:12px; }
+    #toggle { display:none; position:absolute; z-index:1100; top:10px; left:55px; border:0; border-radius:6px; background:var(--navy); color:#fff; padding:8px 10px; font-weight:700; }
+    @media(max-width:760px) {
+      #sidebar { position:absolute; inset:0 auto 0 0; width:min(92vw,390px); transform:translateX(-100%); transition:.2s; }
+      #sidebar.open { transform:none; }
+      #toggle { display:block; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <header>
+        <h1>Desa Sampel & Monitoring Survei</h1>
+        <p>DAS Tuntang & Babon · survei LVI-SP · 23 desa terpilih</p>
+      </header>
+      <nav class="tabs">
+        <button id="tabSample" class="active">Desa sampel</button>
+        <button id="tabMonitor">Monitoring survei</button>
+      </nav>
+
+      <section id="samplePane" class="pane active">
+        <h2>Cari desa</h2>
+        <div class="search">
+          <input id="search" type="search" placeholder="Nama desa atau kecamatan..." autocomplete="off">
+          <div id="suggestions" class="suggestions"></div>
+        </div>
+        <h2>Peta dasar</h2>
+        <select id="basemap">
+          <option value="satellite">Citra satelit</option>
+          <option value="streets">Peta jalan</option>
+          <option value="topo">Topografi</option>
+        </select>
+        <h2>DAS</h2>
+        <div id="dasFilter" class="filters"></div>
+        <h2>Pola temporal</h2>
+        <div id="polaFilter" class="filters"></div>
+        <h2>Informasi desa</h2>
+        <div id="details" class="card muted">Klik titik desa untuk melihat informasi sampel atau cadangan.</div>
+        <h2>Daftar 23 desa terpilih</h2>
+        <div id="sampleList" class="list"></div>
+      </section>
+
+      <section id="monitorPane" class="pane">
+        <div class="card muted">Data monitoring ditampilkan sebagai template awal. Tambahkan CSV Google Sheet untuk laporan lapangan aktual.</div>
+        <h2>Ringkasan</h2>
+        <div id="kpis" class="kpis"></div>
+        <h2>Filter</h2>
+        <div class="row">
+          <select id="monitorDas"><option value="">Semua DAS</option><option>Tuntang</option><option>Babon</option></select>
+          <select id="monitorSort"><option value="no">Urut nomor</option><option value="progress">Progres terendah</option></select>
+        </div>
+        <h2>Progres per desa</h2>
+        <div id="monitorList"></div>
+      </section>
+    </aside>
+    <div id="map"></div>
+    <button id="toggle">☰ Info</button>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const samples = [
+      {no:1,das:"Tuntang",seg:"Hulu",desa:"Rowoboni",kec:"Banyubiru",pola:"Emerging",lat:-7.30961,lon:110.435,cad:"Candirejo"},
+      {no:2,das:"Tuntang",seg:"Hulu",desa:"Tegalrejo",kec:"Argomulyo",pola:"Fluctuating",lat:-7.34711,lon:110.50074,cad:"Kandangan"},
+      {no:3,das:"Tuntang",seg:"Hulu",desa:"Gondoriyo",kec:"Jambu",pola:"Future",lat:-7.26850,lon:110.37258,cad:"Glawan"},
+      {no:4,das:"Tuntang",seg:"Hulu",desa:"Barukan",kec:"Tengaran",pola:"Episodic",lat:-7.34830,lon:110.55186,cad:"Kuwarasan"},
+      {no:5,das:"Tuntang",seg:"Tengah",desa:"Sumurgede",kec:"Godong",pola:"Persistent",lat:-7.06777,lon:110.73745,cad:"Botosengon"},
+      {no:6,das:"Tuntang",seg:"Tengah",desa:"Karangmlati",kec:"Demak",pola:"Emerging",lat:-6.86676,lon:110.61725,cad:"Lembu"},
+      {no:7,das:"Tuntang",seg:"Tengah",desa:"Megonten",kec:"Kebonagung",pola:"Fluctuating",lat:-6.98562,lon:110.71564,cad:"Doreng"},
+      {no:8,das:"Tuntang",seg:"Tengah",desa:"Wonosari",kec:"Bonang",pola:"Future",lat:-6.85881,lon:110.64129,cad:"Betokan"},
+      {no:9,das:"Tuntang",seg:"Tengah",desa:"Kalijambe",kec:"Bringin",pola:"Episodic",lat:-7.21898,lon:110.52498,cad:"Kalikurmo"},
+      {no:10,das:"Tuntang",seg:"Hilir",desa:"Wonoagung",kec:"Karangtengah",pola:"Persistent",lat:-6.87351,lon:110.55458,cad:"Banjarsari"},
+      {no:11,das:"Tuntang",seg:"Hilir",desa:"Wedung",kec:"Wedung",pola:"Episodic",lat:-6.79512,lon:110.58819,cad:"Gebangarum"},
+      {no:12,das:"Babon",seg:"Tengah",desa:"Miroto",kec:"Semarang Tengah",pola:"Persistent",lat:-6.98371,lon:110.41869,cad:"Gabahan"},
+      {no:13,das:"Babon",seg:"Tengah",desa:"Muktiharjo Kidul",kec:"Pedurungan",pola:"Emerging",lat:-6.97341,lon:110.45759,cad:"Genuksari"},
+      {no:14,das:"Babon",seg:"Tengah",desa:"Jetaksari",kec:"Sayung",pola:"Emerging",lat:-6.97299,lon:110.50539,cad:"Peterongan"},
+      {no:15,das:"Babon",seg:"Tengah",desa:"Kauman",kec:"Semarang Tengah",pola:"Emerging",lat:-6.97281,lon:110.42460,cad:"Sambiroto"},
+      {no:16,das:"Babon",seg:"Tengah",desa:"Mlatibaru",kec:"Semarang Timur",pola:"Emerging",lat:-6.96610,lon:110.43734,cad:"Banjardowo"},
+      {no:17,das:"Babon",seg:"Tengah",desa:"Sendangguwo",kec:"Tembalang",pola:"Fluctuating",lat:-7.01280,lon:110.45540,cad:"Tandang"},
+      {no:18,das:"Babon",seg:"Tengah",desa:"Karang Kidul",kec:"Semarang Tengah",pola:"Episodic",lat:-6.98980,lon:110.42903,cad:"Rejomulyo"},
+      {no:19,das:"Babon",seg:"Hilir",desa:"Terboyo Wetan",kec:"Genuk",pola:"Persistent",lat:-6.95133,lon:110.46605,cad:"Terboyo Kulon"},
+      {no:20,das:"Babon",seg:"Hilir",desa:"Purwosari",kec:"Sayung",pola:"Persistent",lat:-6.94192,lon:110.50263,cad:"Trimulyo"},
+      {no:21,das:"Babon",seg:"Hilir",desa:"Sayung",kec:"Sayung",pola:"Persistent",lat:-6.94832,lon:110.51303,cad:"Loireng"},
+      {no:22,das:"Babon",seg:"Hilir",desa:"Sidogemah",kec:"Sayung",pola:"Persistent",lat:-6.91696,lon:110.51666,cad:"Bedono"},
+      {no:23,das:"Babon",seg:"Hilir",desa:"Tanjung Mas",kec:"Semarang Utara",pola:"Persistent",lat:-6.95213,lon:110.42912,cad:"Gemulak"}
+    ];
+
+    const $ = id => document.getElementById(id);
+    const polas = ["Persistent","Emerging","Fluctuating","Future","Episodic"];
+    const state = { das:"", pola:"", search:"" };
+    const map = L.map("map").setView([-7.05,110.55], 9);
+    let base;
+    const baseMaps = {
+      satellite: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      streets: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}",
+      topo: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
+    };
+    function setBase(name) {
+      if (base) map.removeLayer(base);
+      base = L.tileLayer(baseMaps[name], { maxZoom:19, attribution:name==="streets"?"© OpenStreetMap":"Tiles © Esri"}).addTo(map);
+    }
+    setBase("satellite");
+    const markers = L.layerGroup().addTo(map);
+
+    function visible(s) {
+      return (!state.das || s.das===state.das) && (!state.pola || s.pola===state.pola);
+    }
+    function refreshMarkers() {
+      markers.clearLayers();
+      samples.filter(visible).forEach(s => {
+        const color = s.das==="Tuntang" ? "#d62e2e" : "#176f73";
+        L.circleMarker([s.lat,s.lon],{radius:7,color:"#fff",weight:2,fillColor:color,fillOpacity:.95})
+          .on("click",()=>showDetails(s)).bindTooltip(`${s.no}. ${s.desa}`).addTo(markers);
+      });
+    }
+    function showDetails(s) {
+      $("details").className="card";
+      $("details").innerHTML = `<table class="details">
+        <tr><td>Keputusan</td><td><span class="badge" style="background:#d62e2e">Terpilih</span> S${String(s.no).padStart(2,"0")}</td></tr>
+        <tr><td>Desa/Kelurahan</td><td><b>${s.desa}</b></td></tr>
+        <tr><td>Kecamatan</td><td>${s.kec}</td></tr>
+        <tr><td>Strata</td><td>DAS ${s.das} · ${s.seg}</td></tr>
+        <tr><td>Pola temporal</td><td>${s.pola}</td></tr>
+        <tr><td>Cadangan</td><td>${s.cad}</td></tr>
+        <tr><td>Koordinat</td><td>${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}</td></tr>
+      </table>`;
+      map.setView([s.lat,s.lon],13);
+    }
+    function renderFilters() {
+      const filters = [["","Semua"],["Tuntang","Tuntang"],["Babon","Babon"]];
+      $("dasFilter").innerHTML = filters.map(([v,l])=>`<button class="filter ${state.das===v?"active":""}" data-v="${v}" data-kind="das">${l}</button>`).join("");
+      $("polaFilter").innerHTML = [["","Semua"],...polas.map(p=>[p,p])].map(([v,l])=>`<button class="filter ${state.pola===v?"active":""}" data-v="${v}" data-kind="pola">${l}</button>`).join("");
+      document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{
+        state[b.dataset.kind]=b.dataset.v;
+        renderFilters(); renderList(); refreshMarkers();
+      });
+    }
+    function renderList() {
+      const visibleList=samples.filter(s=>visible(s));
+      $("sampleList").innerHTML = visibleList.map(s=>`
+        <div class="item" data-no="${s.no}">
+          <span class="dot"></span>
+          <span><b>${s.no}. ${s.desa}</b><br><span class="muted">${s.kec} · ${s.pola}</span><br><span class="muted">Cadangan: ${s.cad}</span></span>
+        </div>`).join("");
+      document.querySelectorAll(".item").forEach(el=>el.onclick=()=>showDetails(samples.find(s=>s.no===+el.dataset.no)));
+    }
+    function renderSearch(query) {
+      const q=query.trim().toLowerCase();
+      if(q.length<2){$("suggestions").innerHTML="";return;}
+      const found=samples.filter(s=>s.desa.toLowerCase().includes(q)||s.kec.toLowerCase().includes(q)).slice(0,10);
+      $("suggestions").innerHTML=found.map(s=>`<div class="suggestion" data-no="${s.no}">${s.desa} <span class="muted">· ${s.kec}</span></div>`).join("");
+      document.querySelectorAll(".suggestion").forEach(el=>el.onclick=()=>{
+        const s=samples.find(x=>x.no===+el.dataset.no);
+        $("search").value=s.desa; $("suggestions").innerHTML=""; showDetails(s);
+      });
+    }
+
+    function setupTabs() {
+      $("tabSample").onclick=()=>{
+        $("tabSample").className="active"; $("tabMonitor").className="";
+        $("samplePane").className="pane active"; $("monitorPane").className="pane";
+      };
+      $("tabMonitor").onclick=()=>{
+        $("tabMonitor").className="active"; $("tabSample").className="";
+        $("monitorPane").className="pane active"; $("samplePane").className="pane";
+      };
+    }
+    function renderMonitoring() {
+      const das=$("monitorDas").value;
+      let rows=samples.filter(s=>!das||s.das===das).map(s=>({s,target:40,done:0,tahap:"Belum mulai"}));
+      const sort=$("monitorSort").value;
+      if(sort==="progress") rows.sort((a,b)=>(a.done/a.target)-(b.done/b.target));
+      const targets=rows.reduce((n,r)=>n+r.target,0), done=rows.reduce((n,r)=>n+r.done,0);
+      const pct=targets?Math.round(done/targets*100):0;
+      $("kpis").innerHTML=
+        `<div class="kpi"><b>0/${rows.length}</b><span>desa selesai</span></div>
+         <div class="kpi"><b>0</b><span>sedang disurvei</span></div>
+         <div class="kpi"><b>${done}/${targets}</b><span>responden terkumpul</span></div>
+         <div class="kpi"><b>${pct}%</b><span>progres total</span></div>`;
+      $("monitorList").innerHTML=rows.map(r=>`
+        <div class="monitor-item" data-no="${r.s.no}">
+          <div class="monitor-top"><span class="dot" style="background:#d1d5db"></span><b>${r.s.no}. ${r.s.desa}</b><span class="badge" style="margin-left:auto;background:#9ca3af">${r.tahap}</span></div>
+          <div class="monitor-progress"><span>LVI+SP</span><div class="progress"><i style="width:0%"></i></div><span>0/${r.target}</span></div>
+        </div>`).join("");
+      document.querySelectorAll(".monitor-item").forEach(el=>el.onclick=()=>{
+        showDetails(samples.find(s=>s.no===+el.dataset.no));
+        $("tabSample").click();
+      });
+    }
+
+    $("basemap").onchange=e=>setBase(e.target.value);
+    $("search").oninput=e=>renderSearch(e.target.value);
+    $("monitorDas").onchange=renderMonitoring;
+    $("monitorSort").onchange=renderMonitoring;
+    $("toggle").onclick=()=>$("sidebar").classList.toggle("open");
+    setupTabs(); renderFilters(); renderList(); refreshMarkers(); renderMonitoring();
+  </script>
+</body>
+</html>
